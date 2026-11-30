@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La comunidad en paz que soñamos · Mapa interactivo</title>
+<meta name="description" content="Mapa colectivo interactivo construido por cerca de 1.200 estudiantes de Popayán en el 9no Congreso Juvenil de Emprendimiento.">
+<style>
+  :root { --bg:#fdf3e3; --ink:#2b2840; --accent:#7a4fc4; --card:#fffdf8; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font-family:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif; }
+  .bar { position:sticky; top:0; z-index:30; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center;
+    padding:10px 12px; background:rgba(253,243,227,.94); backdrop-filter:blur(6px); border-bottom:2px solid #2b284022; }
+  .bar button { font:inherit; font-weight:700; font-size:15px; border:2px solid var(--ink); background:#fff; color:var(--ink);
+    border-radius:999px; padding:8px 14px; cursor:pointer; box-shadow:2px 2px 0 var(--ink); }
+  .bar button[aria-pressed="true"] { background:#ffd45c; }
+  .bar button:active { transform:translate(1px,1px); box-shadow:1px 1px 0 var(--ink); }
+  .scroller { overflow:auto; -webkit-overflow-scrolling:touch; }
+  .mapa { position:relative; width:100%; max-width:1400px; margin:0 auto; aspect-ratio:1000/1067; transition:width .25s; }
+  .mapa img { position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-drag:none; }
+  .hs { position:absolute; border:0; padding:0; margin:0; background:transparent; cursor:pointer; border-radius:10px;
+    outline:3px solid transparent; transition:outline-color .15s, background .15s; }
+  .hs:hover, .hs:focus-visible { outline-color:var(--accent); background:rgba(122,79,196,.10); }
+  .hs.zona { z-index:1; } .hs.lugar, .hs.tarjeta, .hs.persona, .hs.voz { z-index:2; }
+  .ver .hs { outline:2px dashed rgba(122,79,196,.75); background:rgba(255,255,255,.12); }
+  .ver .hs.zona { outline:none; background:transparent; }
+  .hs.activo { outline:4px solid #ff5a8a !important; background:rgba(255,90,138,.16) !important; animation:pulso 1.1s ease-in-out 3; }
+  @keyframes pulso { 50% { background:rgba(255,90,138,.38); } }
+  .tour .hs.zona.activo { z-index:3; }
+
+  /* Panel */
+  .panel { position:fixed; z-index:50; left:50%; bottom:0; transform:translate(-50%,110%); width:min(640px,100%);
+    max-height:72vh; overflow:auto; background:var(--card); border:3px solid var(--ink); border-bottom:0; border-radius:22px 22px 0 0;
+    box-shadow:0 -8px 30px rgba(0,0,0,.18); padding:18px 20px 24px; transition:transform .28s ease; }
+  .panel.abierto { transform:translate(-50%,0); }
+  .panel .tag { display:inline-block; font-size:13px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
+    padding:4px 10px; border-radius:999px; color:#fff; background:var(--accent); }
+  .panel h2 { margin:10px 0 6px; font-size:24px; line-height:1.15; }
+  .panel p { margin:6px 0; font-size:17px; line-height:1.45; }
+  .panel ul { padding-left:20px; margin:8px 0; } .panel li { margin:5px 0; font-size:16px; }
+  .panel .cerrar { position:absolute; top:10px; right:12px; font-size:26px; line-height:1; border:0; background:none; cursor:pointer; color:var(--ink); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+  .chip { font:inherit; font-size:14px; font-weight:700; border:2px solid var(--ink); border-radius:999px; padding:5px 11px; background:#fff; cursor:pointer; }
+  .nota { background:#ffe46b; border:2px solid var(--ink); padding:14px 16px; font-size:19px; font-weight:700; transform:rotate(-1deg); margin:10px 0; }
+  .acciones { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .acciones button { font:inherit; font-weight:700; border:2px solid var(--ink); border-radius:12px; padding:8px 12px; background:#fff; cursor:pointer; }
+  .acciones button.prim { background:#ffd45c; }
+  .velo { position:fixed; inset:0; z-index:40; background:rgba(43,40,64,.25); opacity:0; pointer-events:none; transition:opacity .2s; }
+  .velo.abierto { opacity:1; pointer-events:auto; }
+
+  .texto { max-width:900px; margin:24px auto 40px; padding:0 16px; }
+  .texto summary { cursor:pointer; font-weight:800; font-size:17px; }
+  .texto h3 { margin:18px 0 6px; }
+  footer { text-align:center; font-size:13px; padding:0 16px 30px; opacity:.75; }
+</style>
+</head>
+<body>
+
+<div class="bar" role="toolbar" aria-label="Herramientas del mapa">
+  <button id="bVer" aria-pressed="false">✨ Mostrar lo interactivo</button>
+  <button id="bTour">🧭 Recorrido</button>
+  <button id="bMenos" aria-label="Alejar">－</button>
+  <button id="bMas" aria-label="Acercar">＋</button>
+</div>
+
+<div class="scroller" id="scroller">
+  <div class="mapa" id="mapa">
+    <img src="assets/mapa.jpg" srcset="assets/mapa-1200.jpg 1200w, assets/mapa.jpg 2400w" sizes="(max-width:1400px) 100vw, 1400px"
+      alt="Mapa ilustrado: La comunidad en paz que soñamos. Mapa colectivo construido con la metodología Crear comunidades pacíficas.">
+  </div>
+</div>
+
+<section class="texto">
+  <details>
+    <summary>Ver el contenido del mapa en texto</summary>
+    <div id="textoMapa"></div>
+  </details>
+</section>
+
+<footer>Ilustración elaborada a partir del mural colectivo del workshop “Conviértete en un líder para todas las personas” · UNICEF Colombia · Popayán, 19 de octubre de 2026</footer>
+
+<div class="velo" id="velo"></div>
+<aside class="panel" id="panel" role="dialog" aria-modal="false" aria-labelledby="pTitulo" tabindex="-1">
+  <button class="cerrar" id="pCerrar" aria-label="Cerrar">×</button>
+  <div id="pCuerpo"></div>
+</aside>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  const M = window.MAPA, W = 1000, H = 1067;
+  const mapa = document.getElementById('mapa'), panel = document.getElementById('panel'),
+        cuerpo = document.getElementById('pCuerpo'), velo = document.getElementById('velo');
+  const zonaPor = Object.fromEntries(M.zonas.map(z => [z.id, z]));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const nodos = {};
+
+  function hotspot(box, cls, label, onClick, key) {
+    const b = document.createElement('button');
+    b.className = 'hs ' + cls; b.type = 'button'; b.setAttribute('aria-label', label); b.title = label;
+    const [x1, y1, x2, y2] = box;
+    Object.assign(b.style, { left: x1 / W * 100 + '%', top: y1 / H * 100 + '%', width: (x2 - x1) / W * 100 + '%', height: (y2 - y1) / H * 100 + '%' });
+    b.addEventListener('click', e => { e.stopPropagation(); onClick(); });
+    mapa.appendChild(b); if (key) nodos[key] = b; return b;
+  }
+
+  // Dónde aparece cada persona en el mapa
+  const personaLugar = { "Niñas":"Parque infantil", "Niños":"Parque infantil", "Estudiantes":"Colegio inclusivo",
+    "Consejos juveniles":"Consejos juveniles", "Mamás":"Casas de nuestras familias", "Papás":"Casas de nuestras familias",
+    "Campesinos · zona rural":"Finca", "Profesores":"Escuela", "Médicos y salud":"Hospital", "Psicólogas":"Psicología y salud mental",
+    "Líderes sociales":"Líderes sociales", "Jueces":"Casa de la justicia", "Policía amiga":"Policía amiga",
+    "Artistas y DJ":"Teatro", "Deportistas":"Cancha · Torneo de fútbol" };
+
+  // Corazones (se guardan solo en este dispositivo)
+  let likes = {}; try { likes = JSON.parse(localStorage.getItem('mapa-likes') || '{}'); } catch (e) {}
+  const guardar = () => { try { localStorage.setItem('mapa-likes', JSON.stringify(likes)); } catch (e) {} };
+
+  function abrir(html) {
+    cuerpo.innerHTML = html; panel.classList.add('abierto'); velo.classList.add('abierto'); panel.scrollTop = 0; panel.focus({ preventScroll: true });
+  }
+  function cerrar() { panel.classList.remove('abierto'); velo.classList.remove('abierto'); limpiar(); tourIdx = -1; }
+  function limpiar() { document.querySelectorAll('.hs.activo').forEach(n => n.classList.remove('activo')); }
+  function resaltar(key) {
+    limpiar(); const n = nodos[key]; if (!n) return; n.classList.add('activo');
+    n.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+  }
+  document.getElementById('pCerrar').onclick = cerrar; velo.onclick = cerrar;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+
+  // Acciones dentro del panel
+  cuerpo.addEventListener('click', e => {
+    const t = e.target.closest('[data-ir],[data-zona],[data-like],[data-tour]'); if (!t) return;
+    if (t.dataset.ir) { cerrarSoloPanel(); resaltar('l:' + t.dataset.ir); }
+    if (t.dataset.zona) verZona(t.dataset.zona);
+    if (t.dataset.like) { const k = t.dataset.like; likes[k] = (likes[k] || 0) ? 0 : 1; guardar(); verVoz(+k); }
+    if (t.dataset.tour) paso(+t.dataset.tour);
+  });
+  function cerrarSoloPanel() { panel.classList.remove('abierto'); velo.classList.remove('abierto'); }
+
+  // ---------- Vistas ----------
+  function verZona(id, extra) {
+    const z = zonaPor[id]; resaltar('z:' + id);
+    const lugares = M.lugares.filter(l => l.zona === id);
+    abrir(`<span class="tag" style="background:${z.color}">Zona del mapa</span>
+      <h2 id="pTitulo">${esc(z.nombre)}</h2><p>${esc(z.texto)}</p>
+      ${z.relacion.length ? `<p><b>Lo que dijo el mural:</b></p><ul>${z.relacion.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
+      ${lugares.length ? `<p><b>Lugares</b> (toca uno para verlo en el mapa):</p><div class="chips">${lugares.map(l => `<button class="chip" data-ir="${esc(l.nombre)}">${esc(l.nombre)}</button>`).join('')}</div>` : ''}
+      ${extra || ''}`);
+  }
+  function verLugar(l) {
+    const z = zonaPor[l.zona]; resaltar('l:' + l.nombre);
+    const quienes = Object.keys(personaLugar).filter(p => personaLugar[p] === l.nombre);
+    abrir(`<span class="tag" style="background:${z.color}">${esc(z.nombre)}</span>
+      <h2 id="pTitulo">${esc(l.nombre)}</h2>
+      ${l.frase ? `<div class="nota">${esc(l.frase)}</div>` : ''}
+      ${quienes.length ? `<p><b>Quiénes están aquí:</b> ${quienes.map(esc).join(', ')}</p>` : ''}
+      <div class="acciones"><button data-zona="${l.zona}">Ver toda la zona</button></div>`);
+  }
+  function verPersona(p) {
+    const lugar = personaLugar[p];
+    abrir(`<span class="tag" style="background:#2aa6a0">Las personas de nuestra comunidad</span>
+      <h2 id="pTitulo">${esc(p)}</h2>
+      <p>De la primera infancia a las personas mayores: todas y todos caben, participan y se cuidan.</p>
+      ${lugar ? `<div class="acciones"><button class="prim" data-ir="${esc(lugar)}">📍 Ver dónde está en el mapa: ${esc(lugar)}</button></div>` : ''}`);
+  }
+  function verVoz(i) {
+    resaltar('v:' + i);
+    const on = likes[i];
+    abrir(`<span class="tag" style="background:#e5679a">Voces del mural</span>
+      <div class="nota" id="pTitulo">“${esc(M.voces[i])}”</div>
+      <div class="acciones">
+        <button class="${on ? 'prim' : ''}" data-like="${i}">${on ? '❤️ Me identifico' : '🤍 Me identifico con esta voz'}</button>
+      </div>
+      <p style="font-size:14px;opacity:.7">Tu elección se guarda solo en este dispositivo.</p>`);
+  }
+  function verTarjeta(t) {
+    let html = '';
+    if (t.id === 'valores') html = `<div class="chips">${M.valores.map(v => `<span class="chip">${esc(v)}</span>`).join('')}</div>`;
+    if (t.id === 'lider') html = `<ul>${M.lider.map(v => `<li>${esc(v)}</li>`).join('')}</ul>`;
+    if (t.id === 'compromisos') html = `<ul>${M.compromisos.map(v => `<li>${esc(v)}</li>`).join('')}</ul>`;
+    if (t.id === 'cifra') html = `<p>Cerca de 1.200 estudiantes construyeron este mural colectivo con la metodología “Crear comunidades pacíficas”.</p>`;
+    if (t.id === 'colegios') html = `<p>Participaron colegios públicos y privados en el 9no Congreso Juvenil de Emprendimiento, en Popayán.</p>`;
+    resaltar('t:' + t.id);
+    abrir(`<span class="tag">Mapa colectivo</span><h2 id="pTitulo">${esc(t.titulo)}</h2>${html}`);
+  }
+
+  // ---------- Construir puntos ----------
+  M.zonas.forEach(z => hotspot(z.box, 'zona', z.nombre, () => verZona(z.id), 'z:' + z.id));
+  M.lugares.forEach(l => hotspot(l.box, 'lugar', l.nombre, () => verLugar(l), 'l:' + l.nombre));
+  M.tarjetas.forEach(t => hotspot(t.box, 'tarjeta', t.titulo, () => verTarjeta(t), 't:' + t.id));
+  { const [x1, y1, x2, y2] = M.personasBox, w = (x2 - x1) / M.personas.length;
+    M.personas.forEach((p, i) => hotspot([x1 + i * w, y1, x1 + (i + 1) * w, y2], 'persona', p, () => verPersona(p), 'p:' + p)); }
+  { let i = 0; M.vocesBox.rows.forEach(r => M.vocesBox.cols.forEach(c => { const k = i++;
+      hotspot([c[0], r[0], c[1], r[1]], 'voz', M.voces[k], () => verVoz(k), 'v:' + k); })); }
+
+  // ---------- Barra ----------
+  const bVer = document.getElementById('bVer');
+  bVer.onclick = () => { const on = mapa.classList.toggle('ver'); bVer.setAttribute('aria-pressed', on); };
+
+  let zoom = 100; const scroller = document.getElementById('scroller');
+  function setZoom(z) { zoom = Math.max(100, Math.min(300, z)); mapa.style.width = zoom + '%'; mapa.style.maxWidth = zoom === 100 ? '1400px' : 'none'; }
+  document.getElementById('bMas').onclick = () => setZoom(zoom + 50);
+  document.getElementById('bMenos').onclick = () => setZoom(zoom - 50);
+
+  let tourIdx = -1;
+  function paso(i) {
+    const n = M.zonas.length; tourIdx = (i + n) % n; const z = M.zonas[tourIdx];
+    verZona(z.id, `<div class="acciones">
+      <button data-tour="${tourIdx - 1}">← Anterior</button>
+      <span style="align-self:center;font-weight:700">${tourIdx + 1} / ${n}</span>
+      <button class="prim" data-tour="${tourIdx + 1}">Siguiente →</button></div>`);
+  }
+  document.getElementById('bTour').onclick = () => paso(0);
+
+  // ---------- Versión en texto ----------
+  document.getElementById('textoMapa').innerHTML = `
+    <h3>La comunidad en paz que soñamos</h3>
+    <p>Así imaginan las y los estudiantes de Popayán una comunidad donde todas las personas jóvenes tienen oportunidades y apoyo para cumplir sus metas. Cerca de 1.200 estudiantes de colegios públicos y privados construyeron el mural (9no Congreso Juvenil de Emprendimiento · Popayán).</p>
+    ${M.zonas.map(z => `<h3>${esc(z.nombre)}</h3><p>${M.lugares.filter(l => l.zona === z.id).map(l => esc(l.nombre)).join(' · ')}</p>`).join('')}
+    <h3>Las personas de nuestra comunidad</h3><p>${M.personas.map(esc).join(' · ')}</p>
+    <h3>Los valores de nuestra comunidad</h3><p>${M.valores.map(esc).join(' · ')}</p>
+    <h3>Así es un líder para todas las personas</h3><p>${M.lider.map(esc).join(' · ')}</p>
+    <h3>Lo que nos comprometemos a hacer</h3><ul>${M.compromisos.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+    <h3>Voces del mural</h3><ul>${M.voces.map(v => `<li>“${esc(v)}”</li>`).join('')}</ul>`;
+})();
+</script>
+</body>
+</html>

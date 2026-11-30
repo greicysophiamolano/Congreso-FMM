@@ -90,6 +90,58 @@ window.MAPA = {
   ],
   vocesBox: { cols: [[16, 172], [180, 336], [344, 500], [506, 662], [668, 824], [830, 986]], rows: [[872, 930], [934, 980], [984, 1050]] },
 
+  // Descripción breve de cada lugar
+  desc: {
+    "Montañas y río": "El paisaje que rodea a la comunidad: agua y montañas que hay que cuidar.",
+    "Finca": "La vida del campo y la zona rural también hacen parte de la comunidad.",
+    "Mirador": "Un lugar para contemplar el territorio y sentirse parte de él.",
+    "Biblioteca": "Libros y saberes abiertos para todas las edades.",
+    "Universidad": "La educación superior como una oportunidad al alcance de las y los jóvenes.",
+    "Colegio inclusivo": "Un colegio donde todas y todos aprenden juntos.",
+    "Escuela": "El primer lugar para aprender y hacer amistades.",
+    "Hospital": "Atención en salud cerca de la comunidad.",
+    "Psicología y salud mental": "Un espacio para hablar de lo que sentimos y recibir apoyo.",
+    "Centro de rehabilitación": "Acompañamiento para recuperarse y volver a empezar.",
+    "Centro de salud": "Atención cercana para el cuidado de todos los días.",
+    "Veterinaria": "El cuidado también llega a los animales.",
+    "Casas de nuestras familias": "Hogares donde se aprende a cuidar y a convivir.",
+    "Salón comunal": "El lugar de encuentro donde se reúne la comunidad.",
+    "Consejos juveniles": "Las y los jóvenes se organizan y proponen.",
+    "Líderes sociales": "Personas que trabajan por su comunidad.",
+    "Casa de la justicia": "Un lugar para resolver los conflictos de forma pacífica.",
+    "Tienda del barrio": "El comercio cercano que une a los vecinos.",
+    "Emprendimientos juveniles": "Ideas de negocio de las y los jóvenes del barrio.",
+    "Banco": "Servicios financieros para hacer crecer los proyectos.",
+    "Cafetería": "Un punto de encuentro para conversar.",
+    "Policía amiga": "Una policía cercana que cuida y escucha.",
+    "Piscina": "Deporte y diversión en el agua.",
+    "Laguna": "Naturaleza para disfrutar y proteger.",
+    "Parque infantil": "Espacio de juego para niñas y niños.",
+    "Cancha · Torneo de fútbol": "Deporte, equipo y sana competencia.",
+    "Teatro": "Arte y escenario para expresarse.",
+    "Museo": "Memoria, cultura e historia de la comunidad.",
+    "Pista de motos y carros": "Recreación sobre ruedas."
+  },
+
+  // Conexiones de cada valor con lugares, voces (índices) y compromisos (índices)
+  relValores: {
+    "Igualdad": { voces: [16], comp: [1, 2] },
+    "Respeto": { voces: [2, 13, 16], comp: [6] },
+    "Libertad": { lugares: ["Teatro"], voces: [16], comp: [3] },
+    "Equidad": { voces: [4], comp: [1, 7] },
+    "Empatía": { voces: [12, 17] },
+    "Paciencia": { voces: [12] },
+    "Amor al prójimo": { voces: [11, 12], comp: [5] },
+    "Inclusión": { lugares: ["Colegio inclusivo"], comp: [1, 7] },
+    "Diálogo": { lugares: ["Salón comunal", "Consejos juveniles"], voces: [0, 6, 9] },
+    "Confianza": { voces: [14], comp: [9] },
+    "Solidaridad": { voces: [3, 15], comp: [5] },
+    "No al racismo": { voces: [13] },
+    "Respeto a la diversidad · LGBTIQ+": { voces: [4], comp: [1] },
+    "Salud mental": { lugares: ["Psicología y salud mental", "Centro de salud"], voces: [1] },
+    "Biodiversidad": { lugares: ["Montañas y río", "Laguna", "Mirador"], comp: [4] }
+  },
+
   tarjetas: [
     { id: "valores", titulo: "Los valores de nuestra comunidad", box: [750, 90, 987, 224] },
     { id: "lider", titulo: "Así es un líder para todas las personas", box: [750, 230, 987, 330] },

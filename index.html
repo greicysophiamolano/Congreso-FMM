@@ -63,6 +63,34 @@
   .sin-marcas .marca { opacity:0; transform:translate(-50%,-50%) scale(.3); }
   @media (prefers-reduced-motion: reduce) { .marca::before, .hs.activo { animation:none; } }
 
+
+  /* Animaciones de los dibujos */
+  .anim { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+  .anim * { transform-box:fill-box; }
+  .anim .persona { transform-origin:50% 100%; animation:rebota 2.6s ease-in-out infinite; }
+  .anim .persona.saluda { animation-name:saluda; }
+  .anim .persona.salto { animation:salto .85s cubic-bezier(.3,.7,.4,1) 1 !important; }
+  @keyframes rebota { 0%,100% { transform:translateY(0) rotate(0); } 25% { transform:translateY(-2.2px) rotate(-1.5deg); } 50% { transform:translateY(0) rotate(0); } 75% { transform:translateY(-2.2px) rotate(1.5deg); } }
+  @keyframes saluda { 0%,100% { transform:rotate(0); } 20% { transform:rotate(-4deg); } 40% { transform:rotate(3deg); } 60% { transform:rotate(-3deg); } 80% { transform:rotate(2deg); } }
+  @keyframes salto { 0% { transform:translateY(0) scale(1,1); } 15% { transform:translateY(0) scale(1.06,.92); } 45% { transform:translateY(-14px) scale(.97,1.04); } 75% { transform:translateY(0) scale(1.05,.95); } 100% { transform:translateY(0) scale(1); } }
+  .anim .rayos { animation:giro 18s linear infinite; transform-box:view-box; }
+  @keyframes giro { to { transform:rotate(360deg); } }
+  .anim .planear { animation:planear 7s ease-in-out infinite; }
+  @keyframes planear { 0%,100% { transform:translate(0,0); } 25% { transform:translate(10px,-4px); } 50% { transform:translate(22px,1px); } 75% { transform:translate(10px,4px); } }
+  .anim .aletear { transform-origin:50% 50%; animation:aletear .5s ease-in-out infinite alternate; }
+  @keyframes aletear { to { transform:scaleY(.45); } }
+  .anim .alas { animation:alas .22s ease-in-out infinite alternate; transform-origin:50% 50%; }
+  @keyframes alas { to { transform:scaleX(.25); } }
+  .anim .latido { transform-origin:50% 50%; animation:latido 1.3s ease-in-out infinite; }
+  @keyframes latido { 0%,40%,100% { transform:scale(1); } 15% { transform:scale(1.22); } 28% { transform:scale(1.08); } }
+  .anim .vaiven { transform-origin:50% 100%; animation:vaiven 2.4s ease-in-out infinite; }
+  @keyframes vaiven { 0%,100% { transform:rotate(-6deg); } 50% { transform:rotate(6deg) translateY(-1px); } }
+  .anim .motor { animation:motor .3s steps(2) infinite; }
+  @keyframes motor { 50% { transform:translateY(-.6px); } }
+  .anim .pedal { animation:motor .45s steps(2) infinite; }
+  .anim .girar { transform-origin:50% 50%; animation:giro 1.2s linear infinite; }
+  .anim.quieto *, .anim.quieto { animation-play-state:paused !important; }
+
   /* Panel: hoja inferior en tablet/móvil, cajón lateral en pantallas anchas */
   .panel { position:fixed; z-index:50; left:50%; bottom:0; transform:translate(-50%,110%); width:min(640px,100%);
     max-height:72vh; overflow:auto; background:var(--card); border:3px solid var(--ink); border-bottom:0; border-radius:22px 22px 0 0;
@@ -109,7 +137,7 @@
   .texto summary { cursor:pointer; font-weight:800; font-size:17px; min-height:44px; display:flex; align-items:center; }
   .texto h3 { margin:18px 0 6px; }
   footer { text-align:center; font-size:13px; padding:0 16px 30px; opacity:.75; }
-  @media (max-width:900px) { .buscar input { width:140px; } .progreso .riel { width:44px; } .bar { gap:6px; } }
+  @media (max-width:900px) { .buscar input { width:120px; } .progreso .riel { width:44px; } .bar { gap:6px; } }
   @media (max-width:600px) { .buscar input { width:150px; } .bar { gap:6px; } .btn { padding:8px 11px; font-size:14px; } }
 </style>
 </head>
@@ -124,6 +152,7 @@
   <button class="btn" id="bTour">🧭 Recorrido</button>
   <button class="btn" id="bValores">💛 Valores</button>
   <div class="progreso" title="Lugares que ya descubriste"><span id="pNum">0/29</span><span class="riel"><i id="pRiel"></i></span></div>
+  <button class="btn" id="bAnim" aria-pressed="true" aria-label="Pausar animaciones" title="Pausar o reanudar animaciones">⏸</button>
   <button class="btn" id="bMenos" aria-label="Alejar">－</button>
   <button class="btn" id="bMas" aria-label="Acercar">＋</button>
 </div>
@@ -174,6 +203,8 @@
 </div>
 
 <script src="data.js"></script>
+<script src="sprites-data.js"></script>
+<script src="animaciones.js"></script>
 <script>
 {
   const M = window.MAPA, W = 1000, H = 1067;
@@ -287,7 +318,7 @@
         <span class="sub">${vistos.size} de ${M.lugares.length} lugares descubiertos</span></div>`);
   }
   function verPersona(p) {
-    const lugar = personaLugar[p]; resaltar('p:' + p, false);
+    const lugar = personaLugar[p]; resaltar('p:' + p, false); if (window.saltarPersona) saltarPersona(M.personas.indexOf(p));
     abrir(`${tag('Las personas de nuestra comunidad', '#2aa6a0')}<h2 id="pTitulo">${esc(p)}</h2>
       <p>De la primera infancia a las personas mayores: todas y todos caben, participan y se cuidan.</p>
       ${lugar ? `<div class="acciones"><button class="btn prim" data-lugar="${esc(lugar)}">📍 Ver dónde está: ${esc(lugar)}</button></div>` : ''}`);
@@ -343,6 +374,9 @@
   // ---------- Descubrir / zoom ----------
   function setMarcas(on) { document.body.classList.toggle('sin-marcas', !on); $('bVer').setAttribute('aria-pressed', on); }
   $('bVer').onclick = () => setMarcas(document.body.classList.contains('sin-marcas'));
+  const bAnim = $('bAnim'); let animOn = window.animacionesIniciales !== false;
+  const pintarAnim = () => { bAnim.textContent = animOn ? '⏸' : '▶️'; bAnim.setAttribute('aria-label', animOn ? 'Pausar animaciones' : 'Reanudar animaciones'); bAnim.setAttribute('aria-pressed', animOn); };
+  bAnim.onclick = () => { animOn = !animOn; window.setAnimaciones && setAnimaciones(animOn); pintarAnim(); }; pintarAnim();
   let zoom = 100;
   function setZoom(z) { zoom = Math.max(100, Math.min(300, z)); mapa.style.width = zoom + '%'; mapa.style.maxWidth = zoom === 100 ? '1400px' : 'none'; }
   $('bMas').onclick = () => setZoom(zoom + 50); $('bMenos').onclick = () => setZoom(zoom - 50);

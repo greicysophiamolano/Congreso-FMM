@@ -50,30 +50,40 @@
     .hs[data-tip]:not(.zona):hover::after { content:attr(data-tip); position:absolute; left:50%; bottom:calc(100% + 6px); transform:translateX(-50%);
       white-space:nowrap; background:var(--ink); color:#fff; font:700 13px/1 "Nunito",sans-serif; padding:7px 10px; border-radius:8px; pointer-events:none; z-index:9; }
   }
-  .hs.activo { outline:4px solid var(--pink) !important; background:rgba(255,90,138,.16) !important; animation:pulso 1.1s ease-in-out 3; z-index:4; }
-  @keyframes pulso { 50% { background:rgba(255,90,138,.38); } }
-
-  /* Marcadores para descubrir */
-  .marca { position:absolute; z-index:3; width:clamp(16px,2.2vw,26px); aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%;
-    background:var(--pink); border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.3); pointer-events:none; display:grid; place-items:center;
-    color:#fff; font-size:clamp(9px,1.2vw,14px); font-weight:900; transition:opacity .3s, transform .3s; }
-  .marca::before { content:""; position:absolute; inset:-6px; border-radius:50%; border:3px solid var(--pink); animation:onda 1.8s ease-out infinite; }
-  .marca.visto { background:var(--teal); } .marca.visto::before { display:none; } .marca.visto::after { content:"✓"; }
-  @keyframes onda { from { transform:scale(.6); opacity:.9; } to { transform:scale(1.6); opacity:0; } }
-  .sin-marcas .marca { opacity:0; transform:translate(-50%,-50%) scale(.3); }
-  @media (prefers-reduced-motion: reduce) { .marca::before, .hs.activo { animation:none; } }
-
+  .hs.activo { outline:3px solid #f2b51f !important; outline-offset:2px; background:rgba(255,212,92,.14) !important; box-shadow:0 0 0 6px rgba(255,212,92,.35); animation:pulso 1.4s ease-in-out 2; z-index:4; }
+  .hs.zona.activo { z-index:1; background:transparent !important; }
+  @keyframes pulso { 50% { box-shadow:0 0 0 12px rgba(255,212,92,.12); } }
 
   /* Animaciones de los dibujos */
   .anim { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
-  .anim * { transform-box:fill-box; }
+  .anim g, .anim image { transform-box:fill-box; }
+  .anim .entra { transform-origin:50% 100%; animation:entrar .7s cubic-bezier(.34,1.56,.64,1) backwards; }
+  @keyframes entrar { from { opacity:0; transform:translateY(8px) scale(.6); } }
   .anim .persona { transform-origin:50% 100%; animation:rebota 2.6s ease-in-out infinite; }
   .anim .persona.saluda { animation-name:saluda; }
-  .anim .persona.salto { animation:salto .85s cubic-bezier(.3,.7,.4,1) 1 !important; }
-  @keyframes rebota { 0%,100% { transform:translateY(0) rotate(0); } 25% { transform:translateY(-2.2px) rotate(-1.5deg); } 50% { transform:translateY(0) rotate(0); } 75% { transform:translateY(-2.2px) rotate(1.5deg); } }
-  @keyframes saluda { 0%,100% { transform:rotate(0); } 20% { transform:rotate(-4deg); } 40% { transform:rotate(3deg); } 60% { transform:rotate(-3deg); } 80% { transform:rotate(2deg); } }
-  @keyframes salto { 0% { transform:translateY(0) scale(1,1); } 15% { transform:translateY(0) scale(1.06,.92); } 45% { transform:translateY(-14px) scale(.97,1.04); } 75% { transform:translateY(0) scale(1.05,.95); } 100% { transform:translateY(0) scale(1); } }
-  .anim .rayos { animation:giro 18s linear infinite; transform-box:view-box; }
+  .anim .salto { animation:salto .85s cubic-bezier(.3,.7,.4,1) 1 !important; }
+  @keyframes rebota { 0%,100% { transform:translateY(0) rotate(0); } 25% { transform:translateY(-2.2px) rotate(-1.5deg); } 50% { transform:translateY(0) scale(1.01,.99); } 75% { transform:translateY(-2.2px) rotate(1.5deg); } }
+  @keyframes saluda { 0%,100% { transform:rotate(0); } 15% { transform:rotate(-4deg); } 30% { transform:rotate(3deg); } 45% { transform:rotate(-3deg); } 60%,100% { transform:rotate(0); } }
+  @keyframes salto { 0% { transform:translateY(0) scale(1,1); } 15% { transform:translateY(0) scale(1.08,.9); } 45% { transform:translateY(-16px) scale(.96,1.05) rotate(-4deg); } 72% { transform:translateY(0) scale(1.07,.93); } 86% { transform:scale(.98,1.02); } 100% { transform:none; } }
+  .anim .respira { transform-origin:50% 100%; animation:respira 4.5s ease-in-out infinite; }
+  @keyframes respira { 0%,100% { transform:scale(1,1); } 50% { transform:scale(1.008,1.016); } }
+  .anim .rebote { animation:rebote .75s cubic-bezier(.3,.7,.4,1) 1 !important; transform-origin:50% 100%; }
+  @keyframes rebote { 0% { transform:none; } 18% { transform:scale(1.1,.86); } 42% { transform:scale(.94,1.12) translateY(-6px); } 66% { transform:scale(1.04,.96); } 84% { transform:scale(.99,1.01); } 100% { transform:none; } }
+  .anim .nota { transform-origin:50% 6%; animation:mecer 3.6s ease-in-out infinite; }
+  @keyframes mecer { 0%,100% { transform:rotate(-1.4deg); } 50% { transform:rotate(1.4deg); } }
+  .anim .despega { animation:despega .9s cubic-bezier(.3,.7,.4,1) 1 !important; transform-origin:50% 6%; }
+  @keyframes despega { 0% { transform:none; } 30% { transform:translateY(-6px) rotate(-6deg) scale(1.08); } 60% { transform:translateY(-3px) rotate(4deg) scale(1.05); } 100% { transform:none; } }
+  .anim .flota { animation:flota 4s ease-in-out infinite; }
+  @keyframes flota { 0%,100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(-2.5px) rotate(-1deg); } }
+  .anim .mece { transform-origin:50% 100%; animation:mece 3.4s ease-in-out infinite; }
+  @keyframes mece { 0%,100% { transform:rotate(-3deg); } 50% { transform:rotate(3deg); } }
+  .anim .pasea { transform-origin:50% 100%; animation:pasea 9s ease-in-out infinite; }
+  @keyframes pasea { 0%,100% { transform:translateX(0); } 10% { transform:translateX(0) rotate(-2deg); } 40% { transform:translateX(-9px) rotate(2deg); } 50% { transform:translateX(-9px) scaleX(-1); } 90% { transform:translateX(0) scaleX(-1) rotate(2deg); } 95% { transform:translateX(0) scaleX(1); } }
+  .anim .corriente { animation:corriente 1.8s linear infinite; opacity:.65; }
+  @keyframes corriente { to { stroke-dashoffset:-24; } }
+  .anim .nube { animation:nube 40s linear infinite; }
+  @keyframes nube { from { transform:translateX(-70px); } to { transform:translateX(260px); } }
+  .anim .rayos { transform-origin:225.5px 122px; transform-box:view-box; animation:giro 18s linear infinite; }
   @keyframes giro { to { transform:rotate(360deg); } }
   .anim .planear { animation:planear 7s ease-in-out infinite; }
   @keyframes planear { 0%,100% { transform:translate(0,0); } 25% { transform:translate(10px,-4px); } 50% { transform:translate(22px,1px); } 75% { transform:translate(10px,4px); } }
@@ -85,11 +95,55 @@
   @keyframes latido { 0%,40%,100% { transform:scale(1); } 15% { transform:scale(1.22); } 28% { transform:scale(1.08); } }
   .anim .vaiven { transform-origin:50% 100%; animation:vaiven 2.4s ease-in-out infinite; }
   @keyframes vaiven { 0%,100% { transform:rotate(-6deg); } 50% { transform:rotate(6deg) translateY(-1px); } }
-  .anim .motor { animation:motor .3s steps(2) infinite; }
+  .anim .motor { animation:motor .3s steps(2) infinite; } .anim .pedal { animation:motor .45s steps(2) infinite; }
   @keyframes motor { 50% { transform:translateY(-.6px); } }
-  .anim .pedal { animation:motor .45s steps(2) infinite; }
   .anim .girar { transform-origin:50% 50%; animation:giro 1.2s linear infinite; }
   .anim.quieto *, .anim.quieto { animation-play-state:paused !important; }
+
+  /* Globo de diálogo sobre el mapa */
+  .globo { position:absolute; z-index:6; transform:translate(-50%,-100%); max-width:min(260px,46vw); pointer-events:none;
+    background:#fffdf8; border:2px solid var(--ink); border-radius:16px; padding:8px 12px; box-shadow:3px 3px 0 var(--ink);
+    font:italic 700 clamp(12px,1.5vw,16px)/1.3 "Nunito",sans-serif; color:var(--ink); animation:globo .45s cubic-bezier(.34,1.56,.64,1); }
+  .globo::after { content:""; position:absolute; left:50%; bottom:-9px; width:14px; height:14px; background:#fffdf8;
+    border-right:2px solid var(--ink); border-bottom:2px solid var(--ink); transform:translateX(-50%) rotate(45deg); }
+  .globo.sale { animation:globoSale .3s ease-in forwards; }
+  .globo .cursor { display:inline-block; width:2px; height:1em; background:var(--ink); vertical-align:-2px; margin-left:1px; animation:parpadeo .7s steps(2) infinite; }
+  @keyframes globo { from { opacity:0; transform:translate(-50%,-80%) scale(.4); } }
+  @keyframes globoSale { to { opacity:0; transform:translate(-50%,-110%) scale(.8); } }
+  @keyframes parpadeo { 50% { opacity:0; } }
+
+  /* Textos que aparecen */
+  .rev > * { animation:subir .5s cubic-bezier(.2,.8,.3,1) backwards; }
+  .rev > *:nth-child(2) { animation-delay:.06s } .rev > *:nth-child(3) { animation-delay:.12s } .rev > *:nth-child(4) { animation-delay:.18s }
+  .rev > *:nth-child(5) { animation-delay:.24s } .rev > *:nth-child(6) { animation-delay:.3s } .rev > *:nth-child(n+7) { animation-delay:.36s }
+  @keyframes subir { from { opacity:0; transform:translateY(12px); } }
+  .palabras span { display:inline-block; animation:palabra .45s cubic-bezier(.34,1.56,.64,1) backwards; }
+  @keyframes palabra { from { opacity:0; transform:translateY(.5em) rotate(4deg); } }
+  .chips .chip { animation:pop .4s cubic-bezier(.34,1.56,.64,1) backwards; }
+  @keyframes pop { from { opacity:0; transform:scale(.5); } }
+  .cita { position:relative; font:italic 800 21px/1.35 "Nunito",sans-serif; padding:6px 4px 6px 34px; margin:12px 0; }
+  .cita::before { content:"“"; position:absolute; left:0; top:-14px; font:700 64px/1 "Fredoka",sans-serif; color:var(--pink); }
+  .tarjeta3d { perspective:900px; margin:12px 0; }
+  .tarjeta3d .giro { position:relative; transition:transform .7s cubic-bezier(.3,.7,.3,1); transform-style:preserve-3d; min-height:190px; }
+  .tarjeta3d.volteada .giro { transform:rotateY(180deg); }
+  .cara { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border:2px solid var(--ink);
+    box-shadow:4px 4px 0 var(--ink); padding:18px; display:flex; flex-direction:column; justify-content:center; }
+  .cara.frente { background:#ffe46b; transform:rotate(-1deg); font:italic 800 22px/1.3 "Nunito",sans-serif; }
+  .cara.atras { background:#fffdf8; transform:rotateY(180deg); border-radius:14px; justify-content:flex-start; overflow:auto; }
+  .cara .pista { font:700 13px "Nunito",sans-serif; font-style:normal; opacity:.65; margin-top:10px; }
+  .lista-check { list-style:none; padding:0 !important; }
+  .lista-check li { margin:6px 0 !important; }
+  .lista-check button { display:flex; gap:10px; align-items:flex-start; width:100%; text-align:left; background:#fff; border:2px solid var(--ink);
+    border-radius:12px; padding:10px 12px; font:700 15px/1.35 "Nunito",sans-serif; cursor:pointer; min-height:44px; transition:background .2s, transform .15s; }
+  .lista-check button .caja { flex:none; width:22px; height:22px; border:2px solid var(--ink); border-radius:6px; display:grid; place-items:center; background:#fff; font-size:14px; }
+  .lista-check button.on { background:#e8f8d8; } .lista-check button.on .caja { background:var(--teal); color:#fff; animation:pop .35s cubic-bezier(.34,1.56,.64,1); }
+  .lista-check button:active { transform:scale(.98); }
+  .rasgos { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; margin:10px 0; }
+  .rasgos button { font:800 15px/1.25 "Nunito",sans-serif; border:2px solid var(--ink); border-radius:14px; padding:12px; background:#fff; cursor:pointer;
+    text-align:left; min-height:64px; animation:pop .4s cubic-bezier(.34,1.56,.64,1) backwards; transition:background .2s, transform .2s; }
+  .rasgos button.on { background:var(--yellow); transform:rotate(-1.5deg); }
+  .medidor { height:12px; border-radius:99px; background:#eee3cf; overflow:hidden; border:2px solid var(--ink); margin:8px 0 2px; }
+  .medidor i { display:block; height:100%; background:linear-gradient(90deg,var(--teal),#7cc576); transition:width .5s cubic-bezier(.3,.7,.3,1); }
 
   /* Panel: hoja inferior en tablet/móvil, cajón lateral en pantallas anchas */
   .panel { position:fixed; z-index:50; left:50%; bottom:0; transform:translate(-50%,110%); width:min(640px,100%);
@@ -131,6 +185,9 @@
   .muro { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:14px; margin-top:16px; }
   .muro .nota { position:relative; margin:0; font-size:16px; min-height:110px; padding-right:38px; }
   .muro .nota:nth-child(3n+1) { background:#ff9cc0; transform:rotate(1deg); } .muro .nota:nth-child(3n+2) { background:#b8ee7a; }
+  .muro .nota.recien { animation:pegar .6s cubic-bezier(.34,1.56,.64,1); }
+  .muro .nota.fuera { transition:transform .3s, opacity .3s; transform:translateY(-20px) rotate(-12deg) scale(.8); opacity:0; }
+  @keyframes pegar { from { opacity:0; transform:translateY(-30px) rotate(-14deg) scale(1.2); } }
   .muro .nota .quitar { position:absolute; top:2px; right:4px; border:0; background:none; font-size:20px; cursor:pointer; width:36px; height:36px; }
   .form { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
   .form textarea { flex:1 1 280px; font:inherit; font-size:16px; border:2px solid var(--ink); border-radius:14px; padding:12px; min-height:70px; resize:vertical; background:#fff; }
@@ -141,14 +198,13 @@
   @media (max-width:600px) { .buscar input { width:150px; } .bar { gap:6px; } .btn { padding:8px 11px; font-size:14px; } }
 </style>
 </head>
-<body class="sin-marcas">
+<body>
 
 <div class="bar" role="toolbar" aria-label="Herramientas del mapa">
   <div class="buscar">
     <input id="q" type="search" placeholder="🔎 Buscar…" aria-label="Buscar un lugar, persona, valor o voz" autocomplete="off">
     <div class="sugerencias" id="sug" role="listbox"></div>
   </div>
-  <button class="btn" id="bVer" aria-pressed="false">📍 Descubrir</button>
   <button class="btn" id="bTour">🧭 Recorrido</button>
   <button class="btn" id="bValores">💛 Valores</button>
   <div class="progreso" title="Lugares que ya descubriste"><span id="pNum">0/29</span><span class="riel"><i id="pRiel"></i></span></div>
@@ -197,7 +253,7 @@
     <p>Cerca de 1.200 estudiantes de Popayán dibujaron juntos su comunidad ideal. Explórala: toca los lugares, las personas y las voces del mural.</p>
     <div class="acciones">
       <button class="btn prim" id="wTour">🧭 Hacer el recorrido</button>
-      <button class="btn" id="wLibre">📍 Explorar libre</button>
+      <button class="btn" id="wLibre">✨ Explorar libre</button>
     </div>
   </div>
 </div>
@@ -214,17 +270,42 @@
   const lugarPor = Object.fromEntries(M.lugares.map(l => [l.nombre, l]));
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const nodos = {}, marcas = {};
+  const nodos = {};
   const store = {
     get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
+  const A = (f, ...a) => { try { window.ANIM && window.ANIM[f] && window.ANIM[f](...a); } catch (e) {} };
 
   const personaLugar = { "Niñas":"Parque infantil", "Niños":"Parque infantil", "Estudiantes":"Colegio inclusivo",
     "Consejos juveniles":"Consejos juveniles", "Mamás":"Casas de nuestras familias", "Papás":"Casas de nuestras familias",
     "Campesinos · zona rural":"Finca", "Profesores":"Escuela", "Médicos y salud":"Hospital", "Psicólogas":"Psicología y salud mental",
     "Líderes sociales":"Líderes sociales", "Jueces":"Casa de la justicia", "Policía amiga":"Policía amiga",
     "Artistas y DJ":"Teatro", "Deportistas":"Cancha · Torneo de fútbol" };
+  // Una frase del mural para cada persona (voces y compromisos)
+  const personaFrase = { "Niñas": M.voces[16], "Niños": M.voces[12], "Estudiantes": M.compromisos[7],
+    "Consejos juveniles": M.voces[6], "Mamás": M.voces[3], "Papás": M.voces[14], "Personas mayores": M.voces[15],
+    "Campesinos · zona rural": M.compromisos[4], "Profesores": M.voces[5], "Médicos y salud": M.voces[4],
+    "Psicólogas": M.voces[1], "Personas con discapacidad": M.voces[8], "Líderes sociales": M.voces[9],
+    "Jueces": M.voces[10], "Policía amiga": M.voces[7], "Artistas y DJ": M.voces[2],
+    "Diversidad LGBTIQ+": M.compromisos[1], "Deportistas": M.compromisos[9] };
+
+  // ---------- Globo de diálogo en el mapa ----------
+  let globoActual = null, globoTimer = null, tecleo = null;
+  function decir(x, y, texto) {
+    if (globoActual) { const g = globoActual; g.classList.add('sale'); setTimeout(() => g.remove(), 300); }
+    clearTimeout(globoTimer); clearInterval(tecleo);
+    const g = document.createElement('div'); g.className = 'globo'; g.setAttribute('role', 'status');
+    g.style.left = Math.min(Math.max(x / W * 100, 12), 88) + '%'; g.style.top = (y / H * 100) + '%';
+    const t = document.createElement('span'), c = document.createElement('span'); c.className = 'cursor';
+    g.append('“', t, c); mapa.appendChild(g); globoActual = g;
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let i = 0;
+    if (quieto) { t.textContent = texto + '”'; c.remove(); }
+    else tecleo = setInterval(() => { i++; t.textContent = texto.slice(0, i); if (i >= texto.length) { clearInterval(tecleo); t.textContent += '”'; c.remove(); } }, 28);
+    globoTimer = setTimeout(() => { g.classList.add('sale'); setTimeout(() => g.remove(), 300); if (globoActual === g) globoActual = null; }, 2600 + texto.length * 45);
+  }
+  const palabras = txt => `<span class="palabras">${esc(txt).split(' ').map((w, i) => `<span style="animation-delay:${i * 0.05}s">${w}</span>`).join(' ')}</span>`;
 
   // ---------- Puntos interactivos ----------
   function hotspot(box, cls, label, onClick, key) {
@@ -236,25 +317,16 @@
     mapa.appendChild(b); nodos[key] = b; return b;
   }
   M.zonas.forEach(z => hotspot(z.box, 'zona', z.nombre, () => verZona(z.id), 'z:' + z.id));
-  M.lugares.forEach(l => {
-    hotspot(l.box, 'lugar', l.nombre, () => verLugar(l.nombre), 'l:' + l.nombre);
-    const m = document.createElement('span'); m.className = 'marca'; m.setAttribute('aria-hidden', 'true');
-    m.style.left = (l.box[0] + l.box[2]) / 2 / W * 100 + '%'; m.style.top = (l.box[1] + 12) / H * 100 + '%';
-    mapa.appendChild(m); marcas[l.nombre] = m;
-  });
+  M.lugares.forEach(l => hotspot(l.box, 'lugar', l.nombre, () => verLugar(l.nombre), 'l:' + l.nombre));
   M.tarjetas.forEach(t => hotspot(t.box, 'tarjeta', t.titulo, () => verTarjeta(t.id), 't:' + t.id));
-  { const [x1, y1, x2, y2] = M.personasBox, w = (x2 - x1) / M.personas.length;
-    M.personas.forEach((p, i) => hotspot([x1 + i * w, y1, x1 + (i + 1) * w, y2], 'persona', p, () => verPersona(p), 'p:' + p)); }
+  const pBox = i => { const [x1, y1, x2, y2] = M.personasBox, w = (x2 - x1) / M.personas.length; return [x1 + i * w, y1, x1 + (i + 1) * w, y2]; };
+  M.personas.forEach((p, i) => hotspot(pBox(i), 'persona', p, () => verPersona(p), 'p:' + p));
   { let i = 0; M.vocesBox.rows.forEach(r => M.vocesBox.cols.forEach(c => { const k = i++;
       hotspot([c[0], r[0], c[1], r[1]], 'voz', 'Voz: ' + M.voces[k], () => verVoz(k), 'v:' + k); })); }
 
   // ---------- Progreso ----------
   let vistos = new Set(store.get('mapa-vistos', []).filter(n => lugarPor[n]));
-  function pintarProgreso() {
-    const n = vistos.size, t = M.lugares.length;
-    $('pNum').textContent = n + '/' + t; $('pRiel').style.width = (n / t * 100) + '%';
-    M.lugares.forEach(l => marcas[l.nombre].classList.toggle('visto', vistos.has(l.nombre)));
-  }
+  function pintarProgreso() { const n = vistos.size, t = M.lugares.length; $('pNum').textContent = n + '/' + t; $('pRiel').style.width = (n / t * 100) + '%'; }
   function marcarVisto(nombre) {
     if (vistos.has(nombre)) return false;
     vistos.add(nombre); store.set('mapa-vistos', [...vistos]); pintarProgreso();
@@ -264,7 +336,10 @@
 
   // ---------- Panel ----------
   function abrir(html) {
-    cuerpo.innerHTML = html; panel.classList.add('abierto'); velo.classList.add('abierto'); document.body.classList.add('con-panel');
+    cuerpo.innerHTML = `<div class="rev">${html}</div>`;
+    cuerpo.querySelectorAll('.chips').forEach(c => [...c.children].forEach((ch, i) => ch.style.animationDelay = (0.25 + i * 0.04) + 's'));
+    cuerpo.querySelectorAll('.rasgos button').forEach((b, i) => b.style.animationDelay = (0.15 + i * 0.05) + 's');
+    panel.classList.add('abierto'); velo.classList.add('abierto'); document.body.classList.add('con-panel');
     panel.scrollTop = 0; panel.focus({ preventScroll: true });
   }
   function cerrar() {
@@ -281,16 +356,41 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { cerrar(); $('sug').classList.remove('abierto'); } });
 
   cuerpo.addEventListener('click', e => {
-    const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
+    const t = e.target.closest('button,[data-voltear]'); if (!t) return; const d = t.dataset;
+    if (d.voltear !== undefined) { t.closest('.tarjeta3d').classList.toggle('volteada'); return; }
+    if (d.valor === '__todos') return verValores();
     if (d.lugar) verLugar(d.lugar);
     else if (d.zona) verZona(d.zona);
     else if (d.persona) verPersona(d.persona);
     else if (d.valor) verValor(d.valor);
     else if (d.voz) verVoz(+d.voz);
-    else if (d.like) { const l = store.get('mapa-likes', {}); l[d.like] = l[d.like] ? 0 : 1; store.set('mapa-likes', l); verVoz(+d.like); }
+    else if (d.like) {
+      const l = store.get('mapa-likes', {}); l[d.like] = l[d.like] ? 0 : 1; store.set('mapa-likes', l);
+      t.classList.toggle('prim', !!l[d.like]); t.textContent = l[d.like] ? '❤️ Me identifico' : '🤍 Me identifico con esta voz';
+      if (l[d.like]) A('nota', +d.like);
+    }
+    else if (d.comp !== undefined) {
+      const c = store.get('mapa-mis-compromisos', []); const i = +d.comp, k = c.indexOf(i);
+      k >= 0 ? c.splice(k, 1) : c.push(i); store.set('mapa-mis-compromisos', c);
+      t.classList.toggle('on', k < 0); t.querySelector('.caja').textContent = k < 0 ? '✓' : '';
+      pintarMedidor('comp', c.length, M.compromisos.length);
+    }
+    else if (d.rasgo !== undefined) {
+      const c = store.get('mapa-rasgos', []); const i = +d.rasgo, k = c.indexOf(i);
+      k >= 0 ? c.splice(k, 1) : c.push(i); store.set('mapa-rasgos', c); t.classList.toggle('on', k < 0);
+      pintarMedidor('rasgo', c.length, M.lider.length);
+    }
     else if (d.tour) paso(+d.tour);
     else if (d.ir === 'compromiso') { cerrar(); $('compromiso').scrollIntoView({ behavior: 'smooth' }); $('tCompromiso').focus({ preventScroll: true }); }
   });
+  function pintarMedidor(id, n, t) {
+    const m = $('med-' + id); if (!m) return;
+    m.querySelector('i').style.width = (n / t * 100) + '%';
+    const txt = $('txt-' + id);
+    if (txt) txt.textContent = id === 'comp'
+      ? (n ? `Te comprometiste con ${n} de ${t}${n === t ? ' 🎉' : ''}` : 'Toca los compromisos que tú también asumes')
+      : (n ? `Te reconoces en ${n} de ${t} rasgos${n === t ? ' 🌟' : ''}` : 'Toca los rasgos que reconoces en ti');
+  }
 
   const chipsLugares = arr => `<div class="chips">${arr.map(n => `<button class="chip${vistos.has(n) ? ' on' : ''}" data-lugar="${esc(n)}">${vistos.has(n) ? '✓ ' : ''}${esc(n)}</button>`).join('')}</div>`;
   const tag = (txt, color) => `<span class="tag" style="background:${color}">${esc(txt)}</span>`;
@@ -298,44 +398,63 @@
   function verZona(id, extra = '') {
     const z = zonaPor[id]; resaltar('z:' + id); hash('z-' + id);
     const lugares = M.lugares.filter(l => l.zona === id).map(l => l.nombre);
-    abrir(`${tag('Zona del mapa', z.color)}<h2 id="pTitulo">${esc(z.nombre)}</h2><p>${esc(z.texto)}</p>
-      ${z.relacion.length ? `<p><b>Desde el mural:</b></p><ul>${z.relacion.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
-      ${lugares.length > 1 ? `<p><b>Lugares</b> · toca uno para descubrirlo</p>${chipsLugares(lugares)}` : ''}${extra}`);
+    abrir(`${tag('Zona del mapa', z.color)}<h2 id="pTitulo">${palabras(z.nombre)}</h2><p>${esc(z.texto)}</p>
+      ${z.relacion.length ? `<p><b>Desde el mural</b></p>${z.relacion.map(r => `<div class="cita" style="font-size:18px">${esc(r.replace(/[“”]/g, ''))}</div>`).join('')}` : ''}
+      ${lugares.length > 1 ? `<p><b>Lugares</b> · toca uno y mira cómo reacciona</p>${chipsLugares(lugares)}` : ''}${extra}`);
   }
   function verLugar(nombre) {
     const l = lugarPor[nombre], z = zonaPor[l.zona]; resaltar('l:' + nombre); hash('l-' + slug(nombre));
+    A('lugar', nombre, z.color, l.box);
+    if (l.frase) setTimeout(() => decir((l.box[0] + l.box[2]) / 2, l.box[1] - 4, l.frase.replace(/[“”]/g, '')), 350);
     const completo = marcarVisto(nombre);
     const quienes = Object.keys(personaLugar).filter(p => personaLugar[p] === nombre);
     const valores = Object.keys(M.relValores).filter(v => (M.relValores[v].lugares || []).includes(nombre));
-    abrir(`${tag(z.nombre, z.color)}<h2 id="pTitulo">${esc(nombre)}</h2>
+    abrir(`${tag(z.nombre, z.color)}<h2 id="pTitulo">${palabras(nombre)}</h2>
       <p>${esc(M.desc[nombre] || '')}</p>
-      ${l.frase ? `<div class="nota">${esc(l.frase)}</div>` : ''}
+      ${l.frase ? `<div class="cita">${esc(l.frase.replace(/[“”]/g, ''))}</div>` : ''}
       ${quienes.length ? `<p><b>Quiénes están aquí</b></p><div class="chips">${quienes.map(p => `<button class="chip" data-persona="${esc(p)}">${esc(p)}</button>`).join('')}</div>` : ''}
       ${valores.length ? `<p><b>Valores que viven aquí</b></p><div class="chips">${valores.map(v => `<button class="chip" data-valor="${esc(v)}">💛 ${esc(v)}</button>`).join('')}</div>` : ''}
-      ${completo ? `<div class="nota" style="background:#b8ee7a">🎉 ¡Descubriste los ${M.lugares.length} lugares de la comunidad!</div>
+      ${completo ? `<div class="nota" style="background:#b8ee7a">🎉 ¡Visitaste los ${M.lugares.length} lugares de la comunidad!</div>
         <div class="acciones"><button class="btn prim" data-ir="compromiso">Dejar mi compromiso</button></div>` : ''}
       <div class="acciones"><button class="btn" data-zona="${l.zona}">Ver toda la zona</button>
-        <span class="sub">${vistos.size} de ${M.lugares.length} lugares descubiertos</span></div>`);
+        <span class="sub">${vistos.size} de ${M.lugares.length} lugares visitados</span></div>`);
   }
   function verPersona(p) {
-    const lugar = personaLugar[p]; resaltar('p:' + p, false); if (window.saltarPersona) saltarPersona(M.personas.indexOf(p));
-    abrir(`${tag('Las personas de nuestra comunidad', '#2aa6a0')}<h2 id="pTitulo">${esc(p)}</h2>
+    const i = M.personas.indexOf(p), lugar = personaLugar[p], frase = personaFrase[p];
+    resaltar('p:' + p, false); A('persona', i);
+    if (frase) { const b = pBox(i); setTimeout(() => decir((b[0] + b[2]) / 2, b[1] + 4, frase), 250); }
+    abrir(`${tag('Las personas de nuestra comunidad', '#2aa6a0')}<h2 id="pTitulo">${palabras(p)}</h2>
+      ${frase ? `<div class="cita">${esc(frase)}</div><p class="sub">Una frase del mural que esta persona podría decir.</p>` : ''}
       <p>De la primera infancia a las personas mayores: todas y todos caben, participan y se cuidan.</p>
-      ${lugar ? `<div class="acciones"><button class="btn prim" data-lugar="${esc(lugar)}">📍 Ver dónde está: ${esc(lugar)}</button></div>` : ''}`);
+      ${lugar ? `<div class="acciones"><button class="btn prim" data-lugar="${esc(lugar)}">📍 Ir a ${esc(lugar)}</button></div>` : ''}`);
   }
   function verVoz(i) {
-    resaltar('v:' + i, false); const on = store.get('mapa-likes', {})[i];
+    resaltar('v:' + i, false); A('nota', i);
+    const on = store.get('mapa-likes', {})[i];
     const valores = Object.keys(M.relValores).filter(v => (M.relValores[v].voces || []).includes(i));
-    abrir(`${tag('Voces del mural', '#e5679a')}<div class="nota" id="pTitulo">“${esc(M.voces[i])}”</div>
-      ${valores.length ? `<p><b>Se conecta con</b></p><div class="chips">${valores.map(v => `<button class="chip" data-valor="${esc(v)}">💛 ${esc(v)}</button>`).join('')}</div>` : ''}
-      <div class="acciones"><button class="btn${on ? ' prim' : ''}" data-like="${i}">${on ? '❤️ Me identifico' : '🤍 Me identifico con esta voz'}</button></div>
+    const colores = ['#ffe46b', '#ff9cc0', '#b8ee7a', '#ffc79a'];
+    abrir(`${tag('Voces del mural', '#e5679a')}
+      <div class="tarjeta3d" id="pTitulo">
+        <div class="giro">
+          <div class="cara frente" data-voltear style="background:${colores[i % 4]}">${palabras(M.voces[i])}<span class="pista">Toca la nota para darle la vuelta ↻</span></div>
+          <div class="cara atras" data-voltear>
+            <b>Esta voz se conecta con</b>
+            ${valores.length ? `<div class="chips">${valores.map(v => `<button class="chip" data-valor="${esc(v)}">💛 ${esc(v)}</button>`).join('')}</div>` : '<p>Todos los valores de la comunidad.</p>'}
+            <span class="pista">Toca para volver ↻</span>
+          </div>
+        </div>
+      </div>
+      <div class="acciones"><button class="btn${on ? ' prim' : ''}" data-like="${i}">${on ? '❤️ Me identifico' : '🤍 Me identifico con esta voz'}</button>
+        <button class="btn" data-voz="${(i + 1) % M.voces.length}">Siguiente voz →</button></div>
       <p class="sub">Tu elección se guarda solo en este dispositivo.</p>`);
   }
   function verValor(v) {
     const r = M.relValores[v] || {}, lug = r.lugares || [], vs = r.voces || [], cs = r.comp || [];
     resaltar([...lug.map(n => 'l:' + n), ...vs.map(i => 'v:' + i), 't:valores'], lug.length > 0);
-    abrir(`${tag('Valor de nuestra comunidad', '#d9a520')}<h2 id="pTitulo">💛 ${esc(v)}</h2>
-      <p class="sub">Así se conecta este valor con el resto del mural (resaltado en rosado en el mapa).</p>
+    lug.forEach((n, k) => setTimeout(() => A('lugar', n, '#ffd45c', lugarPor[n].box), k * 180));
+    vs.forEach((n, k) => setTimeout(() => A('nota', n), 200 + k * 150));
+    abrir(`${tag('Valor de nuestra comunidad', '#d9a520')}<h2 id="pTitulo">💛 ${palabras(v)}</h2>
+      <p class="sub">Mira cómo se mueve en el mapa todo lo que se conecta con este valor.</p>
       ${lug.length ? `<p><b>Lugares</b></p>${chipsLugares(lug)}` : ''}
       ${vs.length ? `<p><b>Voces</b></p>${vs.map(i => `<button class="nota mini" data-voz="${i}">“${esc(M.voces[i])}”</button>`).join('')}` : ''}
       ${cs.length ? `<p><b>Compromisos</b></p><ul>${cs.map(i => `<li>${esc(M.compromisos[i])}</li>`).join('')}</ul>` : ''}
@@ -343,23 +462,34 @@
   }
   function verValores() {
     resaltar('t:valores', false);
-    abrir(`${tag('Mapa colectivo', '#d9a520')}<h2 id="pTitulo">Los valores de nuestra comunidad</h2>
-      <p>Toca un valor para ver dónde aparece en el mural.</p>
+    abrir(`${tag('Mapa colectivo', '#d9a520')}<h2 id="pTitulo">${palabras('Los valores de nuestra comunidad')}</h2>
+      <p>Toca un valor y mira qué se mueve en el mural.</p>
       <div class="chips">${M.valores.map(v => `<button class="chip" data-valor="${esc(v)}">${esc(v)}</button>`).join('')}</div>`);
   }
   function verTarjeta(id) {
     if (id === 'valores') return verValores();
     const t = M.tarjetas.find(x => x.id === id); let html = '';
-    if (id === 'lider') html = `<ul>${M.lider.map(v => `<li>${esc(v)}</li>`).join('')}</ul>`;
-    if (id === 'compromisos') html = `<ul>${M.compromisos.map(v => `<li>${esc(v)}</li>`).join('')}</ul>
-      <div class="acciones"><button class="btn prim" data-ir="compromiso">✍️ Agregar mi compromiso</button></div>`;
-    if (id === 'cifra') html = `<p>Cerca de 1.200 estudiantes construyeron este mural colectivo con la metodología “Crear comunidades pacíficas”.</p>`;
+    if (id === 'lider') {
+      const c = store.get('mapa-rasgos', []);
+      html = `<p>¿Cuáles de estos rasgos reconoces en ti?</p>
+        <div class="rasgos">${M.lider.map((v, i) => `<button class="${c.includes(i) ? 'on' : ''}" data-rasgo="${i}">${esc(v)}</button>`).join('')}</div>
+        <div class="medidor" id="med-rasgo"><i style="width:${c.length / M.lider.length * 100}%"></i></div><p class="sub" id="txt-rasgo"></p>`;
+    }
+    if (id === 'compromisos') {
+      const c = store.get('mapa-mis-compromisos', []);
+      html = `<p>Esto se comprometieron a hacer las y los estudiantes. ¿Tú también?</p>
+        <ul class="lista-check">${M.compromisos.map((v, i) => `<li><button class="${c.includes(i) ? 'on' : ''}" data-comp="${i}"><span class="caja">${c.includes(i) ? '✓' : ''}</span>${esc(v)}</button></li>`).join('')}</ul>
+        <div class="medidor" id="med-comp"><i style="width:${c.length / M.compromisos.length * 100}%"></i></div><p class="sub" id="txt-comp"></p>
+        <div class="acciones"><button class="btn prim" data-ir="compromiso">✍️ Escribir mi propio compromiso</button></div>`;
+    }
+    if (id === 'cifra') html = `<div class="cita" style="font-size:40px;font-style:normal;font-family:Fredoka,sans-serif">≈ 1.200</div><p>estudiantes construyeron este mural colectivo con la metodología “Crear comunidades pacíficas”.</p>`;
     if (id === 'colegios') html = `<p>Participaron colegios públicos y privados en el 9no Congreso Juvenil de Emprendimiento, en Popayán.</p>`;
     resaltar('t:' + id, false);
-    abrir(`${tag('Mapa colectivo', '#7a4fc4')}<h2 id="pTitulo">${esc(t.titulo)}</h2>${html}`);
+    abrir(`${tag('Mapa colectivo', '#7a4fc4')}<h2 id="pTitulo">${palabras(t.titulo)}</h2>${html}`);
+    if (id === 'lider') pintarMedidor('rasgo', store.get('mapa-rasgos', []).length, M.lider.length);
+    if (id === 'compromisos') pintarMedidor('comp', store.get('mapa-mis-compromisos', []).length, M.compromisos.length);
+    if (id === 'cifra') { const n = cuerpo.querySelector('.cita'); let k = 0; const it = setInterval(() => { k += 40; n.textContent = '≈ ' + Math.min(k, 1200).toLocaleString('es-CO'); if (k >= 1200) clearInterval(it); }, 16); }
   }
-  // "Ver todos los valores"
-  cuerpo.addEventListener('click', e => { const t = e.target.closest('[data-valor="__todos"]'); if (t) { e.stopImmediatePropagation(); verValores(); } }, true);
 
   // ---------- Recorrido ----------
   let tourIdx = -1;
@@ -367,13 +497,12 @@
     const n = M.zonas.length; tourIdx = (i + n) % n; const z = M.zonas[tourIdx];
     verZona(z.id, `<div class="acciones"><button class="btn" data-tour="${tourIdx - 1}">← Anterior</button>
       <b>${tourIdx + 1} / ${n}</b><button class="btn prim" data-tour="${tourIdx + 1}">Siguiente →</button></div>`);
+    M.lugares.filter(l => l.zona === z.id).forEach((l, k) => setTimeout(() => A('lugar', l.nombre, z.color), 300 + k * 160));
   }
   $('bTour').onclick = () => paso(0);
   $('bValores').onclick = verValores;
 
-  // ---------- Descubrir / zoom ----------
-  function setMarcas(on) { document.body.classList.toggle('sin-marcas', !on); $('bVer').setAttribute('aria-pressed', on); }
-  $('bVer').onclick = () => setMarcas(document.body.classList.contains('sin-marcas'));
+  // ---------- Animación / zoom ----------
   const bAnim = $('bAnim'); let animOn = window.animacionesIniciales !== false;
   const pintarAnim = () => { bAnim.textContent = animOn ? '⏸' : '▶️'; bAnim.setAttribute('aria-label', animOn ? 'Pausar animaciones' : 'Reanudar animaciones'); bAnim.setAttribute('aria-pressed', animOn); };
   bAnim.onclick = () => { animOn = !animOn; window.setAnimaciones && setAnimaciones(animOn); pintarAnim(); }; pintarAnim();
@@ -404,23 +533,24 @@
 
   // ---------- Muro de compromisos ----------
   const muro = $('muro');
-  function pintarMuro() {
+  function pintarMuro(nueva) {
     const notas = store.get('mapa-compromisos', []);
-    muro.innerHTML = notas.length ? notas.map((n, i) => `<div class="nota">${esc(n)}<button class="quitar" data-q="${i}" aria-label="Quitar nota">×</button></div>`).join('')
+    muro.innerHTML = notas.length ? notas.map((n, i) => `<div class="nota${nueva && i === notas.length - 1 ? ' recien' : ''}">${esc(n)}<button class="quitar" data-q="${i}" aria-label="Quitar nota">×</button></div>`).join('')
       : '<p class="sub">Todavía no hay notas. ¡Escribe la primera!</p>';
   }
   $('fCompromiso').addEventListener('submit', e => {
     e.preventDefault(); const t = $('tCompromiso').value.trim(); if (!t) return;
     const notas = store.get('mapa-compromisos', []); notas.push(t); store.set('mapa-compromisos', notas);
-    $('tCompromiso').value = ''; pintarMuro();
+    $('tCompromiso').value = ''; pintarMuro(true);
   });
   muro.addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return;
-    const notas = store.get('mapa-compromisos', []); notas.splice(+b.dataset.q, 1); store.set('mapa-compromisos', notas); pintarMuro(); });
+    const nota = b.parentElement; nota.classList.add('fuera');
+    setTimeout(() => { const notas = store.get('mapa-compromisos', []); notas.splice(+b.dataset.q, 1); store.set('mapa-compromisos', notas); pintarMuro(); }, 320); });
   pintarMuro();
 
   // ---------- Bienvenida ----------
   const bien = $('bienvenida');
-  function cerrarBien(tour) { bien.hidden = true; store.set('mapa-bienvenida', 1); setMarcas(true); if (tour) paso(0); }
+  function cerrarBien(tour) { bien.hidden = true; store.set('mapa-bienvenida', 1); if (tour) paso(0); }
   $('wTour').onclick = () => cerrarBien(true); $('wLibre').onclick = () => cerrarBien(false);
 
   // ---------- Enlaces directos (#l-teatro, #z-plaza) ----------
@@ -430,8 +560,7 @@
     const l = M.lugares.find(x => 'l-' + slug(x.nombre) === h); if (l) { verLugar(l.nombre); return true; }
     return false;
   }
-  if (!desdeHash()) { if (!store.get('mapa-bienvenida', 0)) bien.hidden = false; else setMarcas(true); }
-  else setMarcas(true);
+  if (!desdeHash() && !store.get('mapa-bienvenida', 0)) bien.hidden = false;
 
   // ---------- Versión en texto ----------
   $('textoMapa').innerHTML = `
